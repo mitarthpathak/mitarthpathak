@@ -1,0 +1,14 @@
+{
+  "links": [
+    { "id": "portfolio", "label": "Portfolio", "primary": true },
+    { "id": "linkedin", "label": "LinkedIn" },
+    { "id": "twitter", "label": "Twitter" },
+    { "id": "instagram", "label": "Instagram" }
+  ],
+
+  "experience": [
+    { "call": ["Now", "Craftory Studio"], "role": "Web Developer", "when": "ongoing", "aside": "Still cooking.", "now": true },
+    { "call": ["Prev", "IBM"], "role": "Big Data Analyst (Intern)", "when": "Jun – Aug 2026", "aside": "Been there, done that, got the certificate." }
+  ],
+  "place": "Jaipur, India · Remote"
+}

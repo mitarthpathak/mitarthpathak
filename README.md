@@ -1,72 +1,28 @@
-<div align="center">
-
-<img src="./Mitarth Pathak Developer Introduction.png" width="100%"/>
-
-<br/>
-
-
-<br/><br/>
-
-<a href="https://mitarth.vercel.app">
-  <img src="https://img.shields.io/badge/PORTFOLIO-6C11FF?style=for-the-badge&logo=vercel&logoColor=white"/>
-</a>
-<a href="https://linkedin.com/in/mitarth-pathak">
-  <img src="https://img.shields.io/badge/LINKEDIN-0077B5?style=for-the-badge&logo=linkedin&logoColor=white"/>
-</a>
-<a href="https://twitter.com/mpathakG207">
-  <img src="https://img.shields.io/badge/TWITTER-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white"/>
-</a>
-<a href="https://instagram.com/_mitarth">
-  <img src="https://img.shields.io/badge/INSTAGRAM-E4405F?style=for-the-badge&logo=instagram&logoColor=white"/>
-</a>
-
-</div>
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0d1117,100:6c11ff&height=2&width=100%25" width="100%"/>
 <!--
-## 🚀 whoami
-
-<div align="center">
-
-<img src="./assets/whoami-card.svg" width="100%"/>
-
-</div>
-
-<br/>
-
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0d1117,100:6c11ff&height=2&width=100%25" width="100%"/>
+  Links and text around the pictures: edit them right here.
+  The Experience picture: edit art/profile.json, run  node art/build.mjs  and commit what changes in assets/.
 -->
+
+<p align="center">
+<img src="./Mitarth Pathak Developer Introduction.png" alt="Hi there, my name is Mitarth Pathak. Aspiring software engineer, interested in full stack development." width="100%"/>
+</p>
+
+<p align="center">
+<a href="https://mitarth.vercel.app"><img src="./assets/link-portfolio.svg" width="122" alt="Portfolio"></a>
+<a href="https://linkedin.com/in/mitarth-pathak"><img src="./assets/link-linkedin.svg" width="122" alt="LinkedIn"></a>
+<a href="https://x.com/mpathak6207"><img src="./assets/link-twitter.svg" width="122" alt="Twitter"></a>
+<a href="https://instagram.com/_mitarth"><img src="./assets/link-instagram.svg" width="122" alt="Instagram"></a>
+</p>
+
 ## 💼 Experience
 
-<div align="center">
-
-<table>
-<tr>
-<th>Role</th>
-<th>Company</th>
-<th>Duration</th>
-<th>Location</th>
-</tr>
-<tr>
-<td>🌐 <b>Web Developer</b></td>
-<td>Craftory Studio</td>
-<td>Ongoing</td>
-<td>Jaipur, India · Remote</td>
-</tr>
-<tr>
-<td>📊 <b>Big Data Analyst (Intern)</b></td>
-<td>IBM</td>
-<td>Jun 2026 - Aug 2026 · 3 mos</td>
-<td>Jaipur, India · Remote</td>
-</tr>
-</table>
-
-Completed the **IBM Big Data Analyst internship**, earning a completion certificate with a focus on **Large-scale Data Processing** and **Large-scale Data Analysis**.
-
-</div>
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0d1117,100:6c11ff&height=2&width=100%25" width="100%"/>
+<p align="center">
+<picture>
+  <source media="(min-width: 960px), (min-width: 680px) and (max-width: 767px)" srcset="./assets/experience.svg" width="100%">
+  <source media="(min-width: 450px)" srcset="./assets/experience-tablet.svg" width="100%">
+  <img src="./assets/experience-phone.svg" width="410" title="IBM certificate: large-scale data processing and large-scale data analysis" alt="Now: web developer at Craftory Studio, ongoing. Still cooking. Previously: big data analyst intern at IBM, June to August 2026, 3 months. Been there, done that, got the certificate, for large-scale data processing and large-scale data analysis. Both remote, from Jaipur, India.">
+</picture>
+</p>
 
 ## 👾 Contribution Pac-Man
 
