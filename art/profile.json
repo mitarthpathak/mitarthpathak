@@ -6,91 +6,9 @@
     { "id": "instagram", "label": "Instagram" }
   ],
 
-  "motto": [["Ship", "first"], ["Theorize", "later"]],
-
-  "projects": [
-    {
-      "id": "yap-render",
-      "name": "Yap & Render",
-      "hue": 277,
-      "chroma": 0.15,
-      "first": ["Hear", "speech"],
-      "then": [["Sign", "HELLO"], ["Sign", "THANK YOU"], ["Sign", "HELP"], ["Sign", "HOME"]]
-    },
-    {
-      "id": "swasthya-neeti",
-      "name": "Swasthya-Neeti",
-      "hue": 20,
-      "chroma": 0.15,
-      "first": ["Ask", "by voice"],
-      "then": [
-        ["Answer", "हिन्दी"], ["Answer", "বাংলা"], ["Answer", "मराठी"], ["Answer", "தமிழ்"], ["Answer", "తెలుగు"],
-        ["Answer", "ગુજરાતી"], ["Answer", "ಕನ್ನಡ"], ["Answer", "ਪੰਜਾਬੀ"], ["Answer", "മലയാളം"], ["Answer", "English"]
-      ]
-    },
-    {
-      "id": "doxentra",
-      "name": "Doxentra",
-      "hue": 345,
-      "chroma": 0.11,
-      "first": ["Read", "invoice.pdf"],
-      "then": [["Flag", "wrong total"], ["Flag", "mismatch"], ["Flag", "expired doc"]]
-    },
-    {
-      "id": "citysync",
-      "name": "CitySync",
-      "hue": 228,
-      "chroma": 0.095,
-      "first": ["Sync", "26 sources"],
-      "then": [["Show", "air quality"], ["Show", "weather"], ["Show", "earthquakes"], ["Show", "alerts"]]
-    },
-    {
-      "id": "run-neeti",
-      "name": "Run-Neeti",
-      "hue": 48,
-      "chroma": 0.125,
-      "first": ["Open", "notes.pdf"],
-      "then": [["Get", "a graph"], ["Get", "a summary"], ["Get", "a roadmap"], ["Get", "a quiz"]]
-    },
-    {
-      "id": "devtask",
-      "name": "DevTask",
-      "hue": 164,
-      "chroma": 0.09,
-      "first": ["POST", "/login"],
-      "then": [["GET", "/tasks"], ["POST", "/tasks"], ["DELETE", "/tasks/1"]]
-    }
+  "experience": [
+    { "call": ["Now", "Craftory Studio"], "role": "Web Developer", "when": "ongoing", "aside": "Still cooking.", "now": true },
+    { "call": ["Prev", "IBM"], "role": "Big Data Analyst (Intern)", "when": "Jun – Aug 2026", "aside": "Been there, done that, got the certificate." }
   ],
-
-  "journey": [
-    { "call": ["Learn", "B.Tech CSE"], "lines": ["Arya College, RTU Kota", "2025 – 2029"] },
-    { "call": ["Analyse", "big data"], "lines": ["Big Data Analyst Intern", "IBM · Jun – Aug 2026"] },
-    { "call": ["Build", "the web"], "lines": ["Web Developer", "Craftory Studio · now"], "now": true },
-    { "call": ["Next", "your team?"], "lines": ["AI / full-stack intern", "Open to offers"] }
-  ],
-
-  "stack": {
-    "front": [
-      { "name": "React", "in": ["yap-render", "swasthya-neeti", "doxentra", "citysync", "run-neeti"] },
-      { "name": "TypeScript", "in": ["yap-render", "swasthya-neeti", "doxentra", "run-neeti"] },
-      { "name": "JavaScript", "in": ["yap-render", "doxentra", "citysync"] },
-      { "name": "Next.js", "in": ["yap-render"] },
-      { "name": "Three.js", "in": ["yap-render", "citysync"] },
-      { "name": "D3", "in": ["doxentra", "run-neeti"] },
-      { "name": "Leaflet", "in": ["citysync"] },
-      { "name": "Kotlin", "in": ["yap-render"] },
-      { "name": "Jetpack Compose", "in": ["yap-render"] }
-    ],
-    "back": [
-      { "name": "Java", "in": ["devtask"] },
-      { "name": "Spring Boot", "in": ["devtask"] },
-      { "name": "Express", "in": ["swasthya-neeti", "doxentra", "citysync", "run-neeti"] },
-      { "name": "PostgreSQL", "in": ["devtask"] },
-      { "name": "MongoDB", "in": ["swasthya-neeti", "doxentra", "run-neeti"] },
-      { "name": "Gemini", "in": ["yap-render", "doxentra"] },
-      { "name": "Groq", "in": ["swasthya-neeti", "run-neeti"] },
-      { "name": "Whisper", "in": ["yap-render", "swasthya-neeti"] },
-      { "name": "Tesseract", "in": ["doxentra"] }
-    ]
-  }
+  "place": "Jaipur, India · Remote"
 }

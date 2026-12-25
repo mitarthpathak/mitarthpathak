@@ -1,39 +1,22 @@
 #!/usr/bin/env node
-// Draws every picture between the banner and the Pac-Man graph.
+// Draws the link buttons and the Experience panel in the README.
 //
 //   edit art/profile.json, then:  node art/build.mjs
 //
-// A new project also needs its 3D object twice, with a transparent background:
-// art/objects/<id>.webp (400 px) and art/objects/small/<id>.webp (112 px).
-//
-// No dependencies. Lettering is stored as outlines (glyphs.json) and the 3D objects are
-// embedded, so the SVGs look the same on every device and call no outside service.
+// No dependencies. Lettering is stored as outlines (glyphs.json), so the SVGs look the same
+// on every device and call no outside service.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const art = new URL('./', import.meta.url);
-const load = (path) => readFileSync(new URL(path, art));
-const profile = JSON.parse(load('profile.json'));
-const type = JSON.parse(load('glyphs.json'));
+const profile = JSON.parse(readFileSync(new URL('profile.json', art)));
+const type = JSON.parse(readFileSync(new URL('glyphs.json', art)));
 
 // ---------------------------------------------------------------- colour
 
-// The banner's own syntax colours.
-const MINT = '#a8edb0', AMBER = '#fbd25f', PAPER = '#ffffff', INK = '#050a24';
-
-// Mosaic palettes in OKLCH: the banner's blue, and the navy of the hoodie.
-const BLUE = { hue: 258, chroma: 0.185, lo: 0.35, hi: 0.475 };
-const NAVY = { hue: 268, chroma: 0.055, lo: 0.2, hi: 0.3 };
-
-// Only pictures without their own background need two versions. The light one uses
-// mid-tones on purpose: some GitHub apps load it even when the page is dark.
-const THEMES = {
-  dark: { verb: MINT, string: AMBER, mark: '#f0f6fc', pellet: AMBER, pac: '#ffe600' },
-  light: { verb: '#1f883d', string: '#ae630a', mark: '#6e7781', pellet: '#c08a1e', pac: '#f2c100' },
-};
-const ON_ART = { verb: MINT, string: AMBER, mark: PAPER };
-const GHOSTS = ['#f0312b', '#ff94e0', '#19d8ea', '#ff9a2e'];
-const SCARED = '#2b3bea';
+// The banner's own syntax colours, and the navy of the hoodie.
+const MINT = '#a8edb0', AMBER = '#fbd25f', PAPER = '#ffffff', HAZE = '#bfcdfb', MIST = '#d3e0ff', NIGHT = '#050a24';
+const PAC = '#ffd90f', SCARED = '#2b3bea', GHOSTS = ['#f0312b', '#19d8ea'];
 
 function oklch(l, c, h) {
   const a = c * Math.cos((h * Math.PI) / 180), b = c * Math.sin((h * Math.PI) / 180);
@@ -50,66 +33,43 @@ function oklch(l, c, h) {
     return Math.round(s * 255).toString(16).padStart(2, '0');
   }).join('');
 }
+const mix = (a, b, t) => a + (b - a) * t;
+const clamp = (t) => Math.min(1, Math.max(0, t));
 
 // ---------------------------------------------------------------- lettering
 
 const num = (n) => String(Math.round(n * 100) / 100);
-const percent = (part, whole) => num((part / whole) * 100) + '%';
+const measure = (text, size) => ([...text].length * type.advance * size) / 1000;
 
-// The banner says everything as  Verb ("string")  and so does the rest of the page.
-const call = ([verb, string], t = ON_ART) =>
-  [[verb, t.verb], [' (', t.mark], ['"', t.string], [string, t.string], ['"', t.string], [')', t.mark]];
+// The banner says everything as  Verb ("string")
+const call = ([verb, string]) => [[verb, MINT], [' (', PAPER], [`"${string}"`, AMBER], [')', PAPER]];
 
-// Each file carries only the letters it uses. Positions are in 1/1000 em until placed.
+// Each file carries only the letters it uses.
 class Lettering {
   #used = new Map();
+
+  write(runs, x, y, size, weight = 'bold') {
+    let at = 0, out = '';
+    for (const [text, fill] of runs) {
+      for (const ch of text) {
+        if (ch !== ' ') out += `<use href="#${this.#ref(ch, weight)}" x="${Math.round(at)}" fill="${fill}"/>`;
+        at += type.advance;
+      }
+    }
+    return `<g transform="translate(${num(x)} ${num(y)}) scale(${size / 1000})">${out}</g>`;
+  }
 
   #ref(ch, weight) {
     const d = type[weight][ch];
     if (!d) throw new Error(`art/glyphs.json has no outline for "${ch}"`);
-    const key = weight + ch;
-    if (!this.#used.has(key)) this.#used.set(key, { id: 'g' + this.#used.size.toString(36), d });
-    return this.#used.get(key).id;
-  }
-
-  layout(runs, weight = 'bold') {
-    const glyphs = [];
-    let x = 0;
-    for (const [string, fill] of runs) {
-      const word = type.words[string]; // Indian scripts are stored as whole, shaped words
-      if (word) {
-        glyphs.push({ key: string, d: word.d, x, fill });
-        x += word.w;
-      } else {
-        for (const ch of string) {
-          if (ch !== ' ') glyphs.push({ key: ch, ref: this.#ref(ch, weight), x, fill });
-          x += type.advance;
-        }
-      }
-    }
-    return { glyphs, width: x };
-  }
-
-  static draw({ d, ref, x, fill }, attrs = '') {
-    return d
-      ? `<path d="${d}" transform="translate(${Math.round(x)})" fill="${fill}"${attrs}/>`
-      : `<use href="#${ref}" x="${Math.round(x)}" fill="${fill}"${attrs}/>`;
-  }
-
-  static place(x, y, size, inner) {
-    return `<g transform="translate(${num(x)} ${num(y)}) scale(${size / 1000})">${inner}</g>`;
-  }
-
-  write(runs, x, y, size, weight) {
-    return Lettering.place(x, y, size, this.layout(runs, weight).glyphs.map((g) => Lettering.draw(g)).join(''));
+    if (!this.#used.has(weight + ch)) this.#used.set(weight + ch, { id: 'g' + this.#used.size.toString(36), d });
+    return this.#used.get(weight + ch).id;
   }
 
   get defs() {
     return [...this.#used.values()].map(({ id, d }) => `<path id="${id}" d="${d}"/>`).join('');
   }
 }
-
-const measure = (runs, size) => (new Lettering().layout(runs).width * size) / 1000;
 
 // ---------------------------------------------------------------- shapes
 
@@ -122,53 +82,53 @@ function random(seed) {
   };
 }
 
-// The banner's triangles, at the size they show up on a profile page.
-function mosaic(w, h, { hue, chroma, lo, hi }, seed) {
-  const side = 52, row = 45, steps = 9, rand = random(seed);
-  const shades = Array(steps).fill('');
+// The banner's triangles. `shade` turns a triangle's centre into a layer and a colour.
+function mosaic(w, h, row, seed, shade) {
+  const side = row / Math.sin(Math.PI / 3), rand = random(seed), layers = new Map();
   for (let j = 0; j * row < h; j++) {
     for (let i = -2; (i * side) / 2 < w; i++) {
-      const x = (i * side) / 2, y = j * row;
-      const light = 0.1 + (0.5 * (x + side / 2)) / w + (0.12 * (y + row / 2)) / h + (rand() - 0.5) * 0.62;
-      shades[Math.floor(Math.min(0.999, Math.max(0, light)) * steps)] += (i + j) % 2 === 0
-        ? `M${x} ${y + row}l${side / 2}-${row} ${side / 2} ${row}z`
-        : `M${x} ${y}h${side}l-${side / 2} ${row}z`;
+      const x = (i * side) / 2, y = j * row, up = (i + j) % 2 === 0;
+      const hit = shade(x + side / 2, y + row * (up ? 0.62 : 0.38), rand());
+      if (!hit) continue;
+      const colours = layers.get(hit[0]) ?? layers.set(hit[0], new Map()).get(hit[0]);
+      colours.set(hit[1], (colours.get(hit[1]) ?? '')
+        + (up ? `M${num(x)} ${num(y + row)}l${num(side / 2)}-${row} ${num(side / 2)} ${row}z` : `M${num(x)} ${num(y)}h${num(side)}l-${num(side / 2)} ${row}z`));
     }
   }
-  return shades.map((d, k) => {
-    const c = oklch(lo + ((hi - lo) * k) / (steps - 1), chroma, hue);
-    return d && `<path fill="${c}" stroke="${c}" stroke-width=".7" d="${d}"/>`;
-  }).join('');
+  return [...layers].sort(([a], [b]) => a - b).map(([layer, colours]) => [layer,
+    [...colours].map(([c, d]) => `<path fill="${c}" stroke="${c}" stroke-width=".7" d="${d}"/>`).join('')]);
 }
 
-const panel = (x, y, w, h, r) =>
-  `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" rx="${r}" fill="${INK}" fill-opacity=".36" stroke="#fff" stroke-opacity=".12"/>`;
-
-const picture = (file, x, y, size) =>
-  `<image href="data:image/webp;base64,${load(`objects/${file}.webp`).toString('base64')}" x="${num(x)}" y="${num(y)}" width="${size}" height="${size}"/>`;
-
-const dot = (x, y, r, attrs = '') => `<circle cx="${num(x)}" cy="${num(y)}" r="${r}"${attrs}/>`;
-
-// Two half discs that swing apart, like the arcade sprite. Faces right.
-const pacman = (r, fill) =>
-  `<g fill="${fill}"><path class="jaw-up" d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0V.6H${-r}z"/><path class="jaw-down" d="M${-r} 0A${r} ${r} 0 0 0 ${r} 0V-.6H${-r}z"/></g>`;
-const jaw = (name, sign) =>
-  `.${name}{animation:${name} .36s step-end infinite}@keyframes ${name}{` +
-  [2, 22, 42, 22].map((deg, i) => `${i * 25}%{transform:rotate(${sign * deg}deg)}`).join('') + '}';
-const JAWS_OPEN = '.jaw-up{transform:rotate(-30deg)}.jaw-down{transform:rotate(30deg)}';
-const CHOMP = jaw('jaw-up', -1) + jaw('jaw-down', 1);
+const dot = (x, y, r, attrs = '') => `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}"${attrs}/>`;
 
 function ghost(r, fill, scared) {
   const wave = Array.from({ length: 6 }, (_, i) => `l${num(-r / 3)} ${num((i % 2 ? 0.3 : -0.3) * r)}`).join('');
-  const body = `<path fill="${fill}" d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0V${r}${wave}z"/>`;
+  const body = `<path fill="${fill}"${scared ? ' stroke="#c4d2ff" stroke-width="1.4"' : ''} d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0V${r}${wave}z"/>`;
   if (scared) {
     const zigzag = [-1, 1, -1, 1, -1].map((s) => `l${num(r * 0.24)} ${num(s * r * 0.2)}`).join('');
-    return body + `<g fill="#ffd9c2">${dot(-r * 0.36, -r * 0.2, num(r * 0.15))}${dot(r * 0.36, -r * 0.2, num(r * 0.15))}</g>`
+    return body + `<g fill="#ffd9c2">${dot(-r * 0.36, -r * 0.2, r * 0.15)}${dot(r * 0.36, -r * 0.2, r * 0.15)}</g>`
       + `<path fill="none" stroke="#ffd9c2" stroke-width="${num(r * 0.13)}" stroke-linejoin="round" d="M${num(-r * 0.6)} ${num(r * 0.42)}${zigzag}"/>`;
   }
-  return body + [-0.32, 0.48].map((x) =>
+  return body + [-0.48, 0.32].map((x) =>
     `<ellipse cx="${num(x * r)}" cy="${num(-0.15 * r)}" rx="${num(0.27 * r)}" ry="${num(0.34 * r)}" fill="#fff"/>` +
-    dot((x + 0.12) * r, -0.1 * r, num(0.15 * r), ' fill="#1b2fd6"')).join('');
+    dot((x - 0.12) * r, -0.1 * r, 0.15 * r, ' fill="#1b2fd6"')).join('');
+}
+
+// Pixel shades. # frame, + lens, o glint
+const SHADES = [
+  '##########################',
+  '##########################',
+  '..##oo++++##....##oo++++##',
+  '..###oo+++##....###oo+++##',
+  '...###oo+###.....###oo+###',
+  '....#######.......#######.',
+];
+function shades(p) {
+  const fills = { '#': '#0a0d18', '+': '#141b33', o: '#f4f7ff' }, d = { '#': '', '+': '', o: '' };
+  SHADES.forEach((line, y) => {
+    for (const { 0: run, index } of line.matchAll(/#+|\++|o+/g)) d[run[0]] += `M${num(index * p)} ${num(y * p)}h${num(run.length * p)}v${num(p)}h${num(-run.length * p)}z`;
+  });
+  return Object.entries(d).map(([k, path]) => `<path fill="${fills[k]}" d="${path}"/>`).join('');
 }
 
 // ---------------------------------------------------------------- files
@@ -178,187 +138,133 @@ const written = [];
 // `still` always applies. `motion` is dropped for people who ask their system for less of it.
 function save(name, w, h, title, { ink, defs = '', still = '', motion = '', body }) {
   const css = still + (motion && `@media (prefers-reduced-motion:no-preference){${motion}}`);
-  const all = (ink?.defs ?? '') + defs;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">`
-    + `<title>${title.replace(/&/g, '&amp;')}</title>${css && `<style>${css}</style>`}${all && `<defs>${all}</defs>`}${body}</svg>\n`;
+    + `<title>${title.replace(/&/g, '&amp;')}</title>${css && `<style>${css}</style>`}<defs>${ink.defs}${defs}</defs>${body}</svg>\n`;
   writeFileSync(new URL(`../assets/${name}.svg`, art), svg);
   written.push([name, svg.length]);
 }
 
-const rounded = (inner, w, h, r = 14, inset = 0) =>
+const rounded = (inner, w, h, r, inset = 0) =>
   `<clipPath id="card"><rect x="${inset}" y="${inset}" width="${w - 2 * inset}" height="${h - 2 * inset}" rx="${r}"/></clipPath><g clip-path="url(#card)">${inner}</g>`;
 
-// ---------------------------------------------------------------- the pictures
-
 function link({ id, label, primary }) {
-  const w = 148, h = 44, size = 16, arrow = 9, gap = 9, ink = new Lettering();
-  const text = measure([[label, '']], size), x = (w - text - gap - arrow) / 2;
+  const w = 122, h = 36, size = 13, arrow = 7, gap = 7, ink = new Lettering();
+  const text = measure(label, size), x = (w - text - gap - arrow) / 2;
   const colour = primary ? '#1d1a05' : PAPER;
-  const fill = primary ? `<rect width="${w}" height="${h}" fill="${AMBER}"/>` : mosaic(w, h, BLUE, label.length * 13);
-  const body = rounded(fill, w, h, 19, 3) + ink.write([[label, colour]], x, h / 2 + 5, size)
-    + `<path d="M${num(x + text + gap)} ${h / 2 + 4.5}l${arrow}-${arrow}m-${arrow - 2} 0h${arrow - 2}v${arrow - 2}" fill="none" stroke="${primary ? colour : AMBER}" stroke-width="2"/>`;
+  const fill = primary ? `<rect width="${w}" height="${h}" fill="${AMBER}"/>`
+    : mosaic(w, h, h, label.length * 13, (tx, ty, n) => [0, oklch(mix(0.35, 0.475, clamp(0.1 + 0.55 * (tx / w) + (n - 0.5) * 0.62)), 0.185, 258)])[0][1];
+  const body = rounded(fill, w, h, 16, 2) + ink.write([[label, colour]], x, h / 2 + 4, size)
+    + `<path d="M${num(x + text + gap)} ${h / 2 + 3.5}l${arrow}-${arrow}m-${arrow - 1.5} 0h${arrow - 1.5}v${arrow - 1.5}" fill="none" stroke="${primary ? colour : AMBER}" stroke-width="1.7"/>`;
   save(`link-${id}`, w, h, label, { ink, body });
 }
 
-// Pac-Man eats "Theorize later", leaves "Ship first" alone, and the theory comes back later.
-function motto(theme) {
-  const t = THEMES[theme], w = 840, h = 72, size = 40, r = 21, loop = 13;
-  const arrives = 3, turns = 5.9, leaves = 6.2, gone = 8, returns = 9.2; // seconds
-  const ink = new Lettering(), [ship, theorize] = profile.motto;
-  const { glyphs, width } = ink.layout([...call(ship, t), ['  ', t.mark], ...call(theorize, t)]);
-  const cell = (type.advance * size) / 1000, left = (w - (width * size) / 1000) / 2;
-  const safe = ship.join('').length + 5; // cells taken by the first call
-  const outside = w + r + 6, bite = left + (safe + 1) * cell;
+// ---------------------------------------------------------------- experience
 
-  let motion = '', letters = '';
-  glyphs.forEach((g, i) => {
-    const n = Math.round(g.x / type.advance);
-    if (n < safe) return void (letters += Lettering.draw(g));
-    const reached = (outside - (left + (n + 0.5) * cell)) / (outside - bite);
-    const eaten = arrives + reached * (turns - 0.3 - arrives), back = returns + (n - safe - 2) * 0.07;
-    motion += `.l${i}{animation:l${i} ${loop}s step-end infinite}@keyframes l${i}{0%{opacity:1}${percent(eaten, loop)}{opacity:0}${percent(back, loop)}{opacity:1}}`;
-    letters += Lettering.draw(g, ` class="l${i}"`);
-  });
-  motion += `.run{animation:run ${loop}s linear infinite}@keyframes run{0%,${percent(arrives, loop)}{transform:translateX(${outside}px)}`
-    + `${percent(turns - 0.3, loop)},${percent(leaves, loop)}{transform:translateX(${num(bite)}px)}${percent(gone, loop)},100%{transform:translateX(${outside}px)}}`
-    + `.turn{animation:turn ${loop}s step-end infinite}@keyframes turn{0%{transform:scaleX(-1)}${percent(turns, loop)}{transform:scaleX(1)}}` + CHOMP;
-  save(`motto-${theme}`, w, h, 'Ship first, theorize later', {
-    ink,
-    still: `${JAWS_OPEN}.run{transform:translateX(${outside}px)}`,
-    motion,
-    body: Lettering.place(left, h / 2 + 11, size, letters)
-      + `<g transform="translate(0 ${h / 2})"><g class="run"><g class="turn">${pacman(r, t.pac)}</g></g></g>`,
-  });
-}
+// The same scene for three widths. README.md picks one; the words stay readable in each and none
+// is taller than it has to be. `hero` is x, y and radius; `letters` is where long lines break.
+const LAYOUTS = {
+  'experience': { w: 840, h: 205, row: 41, big: 27, small: 18, left: 30, top: 41, gap: 38, letters: 60, hero: [668, 90, 55], reach: 262, place: 'under', ghosts: 2, near: 42 },
+  'experience-tablet': { w: 540, h: 225, row: 45, big: 24, small: 17, left: 24, top: 41, gap: 38, letters: 60, hero: [458, 74, 45], reach: 235, place: 'right', ghosts: 1, near: 15 },
+  'experience-phone': { w: 410, h: 360, row: 45, big: 25, small: 17, left: 22, top: 44, gap: 46, letters: 25, hero: [325, 246, 56], reach: 215, place: 'left', ghosts: 1, near: 13 },
+};
 
-// The dividers tell a small story on the way down to the Pac-Man graph: more ghosts join the
-// chase each time, until the last one, where the power pellet is eaten and they run from him.
-function trail(name, theme, ghosts, scared = false) {
-  const t = THEMES[theme], w = 840, h = 40, r = 13, gap = 30, first = 58, each = 36, loop = 14, moving = 9;
-  const tail = first + (ghosts - 1) * each + r + 6;
-  // Everyone is drawn relative to Pac-Man, always to his left.
-  const [from, to, rest] = scared ? [w + tail, -r - 6, w * 0.7] : [-r - 6, w + tail, w * 0.24];
-  let motion = '', pellets = '';
-  for (let i = 0; i < w / gap; i++) {
-    const x = gap / 2 + i * gap, power = !scared && i === w / gap - 1;
-    const eaten = scared ? x > rest - r : x < rest + r;
-    const at = percent(((x - from) / (to - from)) * moving, loop);
-    motion += `.p${i}{animation:p${i} ${loop}s infinite}@keyframes p${i}{0%{opacity:1;animation-timing-function:step-end}`
-      + `${at},${percent(moving + 2, loop)}{opacity:0}${percent(moving + 3, loop)},100%{opacity:1}}`;
-    pellets += dot(x, h / 2, power ? 7 : 2.6, ` class="p${i}"${eaten ? ' opacity="0"' : ''}`);
-  }
-  const chase = Array.from({ length: ghosts }, (_, i) =>
-    `<g transform="translate(${-(first + i * each)})"><g class="hop${i % 2}">${ghost(r, scared ? SCARED : GHOSTS[i], scared)}</g></g>`).join('');
-  motion += `.run{animation:run ${loop}s linear infinite}@keyframes run{0%{transform:translateX(${from}px)}${percent(moving, loop)},100%{transform:translateX(${to}px)}}`
-    + `.hop0,.hop1{animation:hop .5s step-end infinite}.hop1{animation-delay:-.25s}@keyframes hop{0%{transform:none}50%{transform:translateY(-1.5px)}}` + CHOMP;
-  save(`${name}-${theme}`, w, h, 'Pac-Man divider', {
-    still: `${JAWS_OPEN}.run{transform:translateX(${num(rest)}px)}`,
-    motion,
-    body: `<g fill="${t.pellet}">${pellets}</g><g transform="translate(0 ${h / 2})"><g class="run">${chase}`
-      + `<g${scared ? ' transform="scale(-1 1)"' : ''}>${pacman(r, t.pac)}</g></g></g>`,
-  });
-}
+// Breaks a line at spaces so that no part is longer than `max` letters.
+const wrap = (text, max) => text.split(' ').reduce((lines, word) => {
+  const last = lines[lines.length - 1];
+  if (last !== undefined && [...last, ' ', ...word].length <= max) lines[lines.length - 1] = `${last} ${word}`;
+  else lines.push(word);
+  return lines;
+}, []);
 
-function project({ id, name, hue, chroma, first, then }, seed) {
-  const w = 400, h = 200, gutter = 12, size = 15.6, x = 29, object = 152, ink = new Lettering();
-  const each = then.length > 6 ? 1.6 : 2.6, loop = num(then.length * each);
-  const lines = then.map((c) => ink.layout(call(c)));
-  const wide = Math.max(measure(call(first), size), ...lines.map((l) => (l.width * size) / 1000));
-
-  // The part every version of the second line shares stays put. The rest flips over, letter by letter.
-  const same = (i) => lines.every(({ glyphs: g }) => g[i] && g[i].key === lines[0].glyphs[i].key && g[i].x === lines[0].glyphs[i].x);
-  let shared = 0;
-  while (same(shared)) shared++;
-  const second = lines[0].glyphs.slice(0, shared).map((g) => Lettering.draw(g)).join('')
-    + lines.map(({ glyphs }, v) => `<g class="${v ? 'v off' : 'v'}">` + glyphs.slice(shared).map((g, i) =>
-      Lettering.draw(g, ` style="animation-delay:${num(v * each + (shared + i) * 0.04)}s"`)).join('') + '</g>').join('');
-
-  const scene = mosaic(w, h, { hue, chroma, lo: 0.33, hi: 0.52 }, seed * 7 + 3)
-    + `<ellipse cx="${w - 12 - object / 2}" cy="${h - 20}" rx="${object / 2}" ry="13" fill="url(#shade)"/>`
-    + panel(14, 63, wide + 30, 74, 18)
-    + ink.write(call(first), x, 93.5, size) + Lettering.place(x, 119.5, size, second)
-    + `<g class="bob">${picture(id, w - 12 - object, 22, object)}</g>`;
-  save(`project-${id}`, w, h + gutter, name, { // the gutter keeps the title off the picture on phones
-    ink,
-    defs: `<radialGradient id="shade"><stop stop-color="${INK}" stop-opacity=".55"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></radialGradient>`,
-    still: '.off *{opacity:0}',
-    motion: `.v *{animation:flip ${loop}s step-end infinite}@keyframes flip{0%{opacity:1}${percent(1, then.length)},100%{opacity:0}}`
-      + `.bob{animation:bob 6s ease-in-out ${num(-0.9 * seed)}s infinite}@keyframes bob{50%{transform:translateY(-6px)}}`,
-    body: rounded(scene, w, h),
-  });
-}
-
-function journey(phone) {
-  const stops = profile.journey, now = stops.findIndex((s) => s.now), ink = new Lettering();
-  const [w, h, step, start, across] = phone ? [410, 470, 110, 54, 46] : [840, 196, 202, 46, 50];
-  const at = (d) => (phone ? [across, start + d] : [start + d, across]);
-  const end = phone ? step * (stops.length - 1) : w - 2 * start;
-  const track = phone ? panel(across - 23, start - 30, 46, end + 60, 23) : panel(start - 26, across - 23, w - 2 * start + 52, 46, 23);
-
-  let pellets = '', labels = '';
-  for (let i = 0; (i * step) / 8 <= end; i++) {
-    const stop = i / 8, [x, y] = at(stop * step);
-    if (Math.abs(stop - now) < 0.13) continue; // that is where Pac-Man is
-    pellets += Number.isInteger(stop)
-      ? dot(x, y, 8, stop > now ? ' class="blink"' : '')
-      : dot(x, y, 2.6, stop < now ? ' opacity=".3"' : '');
-  }
-  stops.forEach((s, i) => {
-    const [x, y] = at(i * step), [lx, ly] = phone ? [88, y - 4] : [x - 12, 112];
-    labels += ink.write(call(s.call), lx, ly, phone ? 19 : 15.2);
-    s.lines.forEach((line, j) => { labels += ink.write([[line, PAPER]], lx, ly + 24 + j * 21, phone ? 15.5 : 13.4, 'regular'); });
-  });
-  const [x, y] = at(now * step);
-  save(phone ? 'journey-phone' : 'journey', w, h, 'Learn, analyse, build, next', {
-    ink,
-    still: JAWS_OPEN,
-    motion: CHOMP + '.blink{animation:blink .9s step-end infinite}@keyframes blink{0%{opacity:1}50%{opacity:.2}}',
-    body: rounded(mosaic(w, h, BLUE, 5) + track + `<g fill="${AMBER}">${pellets}</g>`
-      + `<g transform="translate(${num(x)} ${num(y)})${phone ? ' rotate(90)' : ''}">${pacman(15, '#ffe600')}</g>` + labels, w, h),
-  });
-}
-
-// One dot for every tool a project really runs on, in that project's colour.
-function stack(phone) {
-  const { projects, stack: { front, back } } = profile, ink = new Lettering();
-  const blocks = phone ? [[...front, ...back]] : [front, back];
-  const w = phone ? 410 : 840, row = 37, head = 92, gap = phone ? 39 : 41;
-  const h = head + Math.max(...blocks.map((b) => b.length)) * row + 6;
-  let body = '';
-  blocks.forEach((tools, b) => {
-    const left = 16 + b * 412, column = (c) => left + 166 + c * gap;
-    projects.forEach((p, c) => { body += `<use href="#${p.id}" x="${column(c)}" y="42"/>`; });
-    tools.forEach((tool, r) => {
-      const y = head + r * row;
-      body += ink.write([[tool.name, PAPER]], left + 2, y + 5, 16);
-      projects.forEach((p, c) => {
-        body += tool.in.includes(p.id)
-          ? dot(column(c), y, 8.5, ` fill="${oklch(0.8, 0.125, p.hue)}"`)
-          : dot(column(c), y, 2.2, ' fill="#fff" fill-opacity=".28"');
-      });
+function jobs(ink, { w, h, big, small, left, top, gap, letters, hero: [cx], place }) {
+  let out = '', y = top;
+  for (const { call: name, role, when, aside, now } of profile.experience) {
+    out += ink.write(call(name), left, y, big);
+    const facts = `${role} · ${when}`;
+    const lines = [
+      ...(facts.length > letters ? [role, when] : [facts]).map((line) => [line, PAPER, 'regular']),
+      ...wrap(aside, letters).map((line) => [line, HAZE, 'italic']),
+    ];
+    lines.forEach(([line, fill, weight], i) => {
+      y += small * (i ? 1.36 : 1.5);
+      out += ink.write([[line, fill]], left, y, small, weight);
     });
-  });
-  save(phone ? 'stack-phone' : 'stack', w, h, 'Which tools each project uses', {
-    ink,
-    defs: projects.map((p) => `<g id="${p.id}">${picture(`small/${p.id}`, -18, -18, 36)}</g>`).join(''),
-    body: rounded(mosaic(w, h, NAVY, 11) + body, w, h),
-  });
+    if (now) {
+      const end = left + measure(lines.at(-1)[0], small) + 5;
+      out += `<rect class="cursor" x="${num(end)}" y="${num(y - small * 0.72)}" width="${num(small * 0.55)}" height="${num(small * 0.9)}" fill="${AMBER}"/>`;
+    }
+    y += gap;
+  }
+  const size = 13, long = measure(profile.place, size);
+  const x = { left, right: w - left - long, under: cx - long / 2 }[place];
+  return out + ink.write([[profile.place, MIST]], x, h - 14, size, 'regular');
 }
 
-// ---------------------------------------------------------------- draw
+// Pac-Man in shades, minding his own business. Ghosts sneak up behind him, feel the aura, turn blue
+// and leave. He does not look round.
+function experience(name) {
+  const layout = LAYOUTS[name], { w, h, row, hero: [cx, cy, r], reach, ghosts, near } = layout;
+  const ink = new Lettering(), rings = 7;
+
+  // The night, and on top of it the light he gives off: rings of triangles that swell one after another.
+  const night = mosaic(w, h, row, 11, (x, y, n) => [0, oklch(mix(0.19, 0.27, 0.25 + 0.5 * (x / w) + (n - 0.5) * 0.7), 0.055, 268)]);
+  const aura = mosaic(w, h, row, 7, (x, y, n) => {
+    const d = Math.max(0, Math.hypot(x - cx, y - cy) / reach + (n - 0.5) * 0.2);
+    return d < 1 && [Math.floor(d * rings), oklch(mix(0.68, 0.235, d ** 0.72), mix(0.19, 0.06, d ** 1.3), mix(255, 267, d))];
+  });
+
+  // Loose triangles that rise around him. Where the words sit close, they hug him.
+  const rand = random(4), spread = layout.place === 'under' ? 1.3 : 0.2;
+  const shards = Array.from({ length: 14 }, (_, i) => {
+    const x = cx + r * (i % 2 ? 0.75 + rand() * 1.3 : -0.75 - rand() * spread);
+    const y = cy + r * (0.5 + rand() * 0.7), a = 3 + rand() * 4.5, time = 3.4 + rand() * 3;
+    return `<g transform="translate(${num(x)} ${num(y)})"><path class="shard" style="animation-duration:${num(time)}s;animation-delay:${num(-rand() * time)}s"`
+      + ` fill="${['#e4f1ff', '#9fd0ff', '#5da9ff'][i % 3]}" d="M0-${num(a)}L${num(a * 0.95)} ${num(a * 0.7)}H${num(-a * 0.95)}z"/></g>`;
+  }).join('');
+
+  const small = r * 0.28, crowd = GHOSTS.slice(0, ghosts).map((colour, i) =>
+    `<g transform="translate(${num(cx + r + near + i * small * 2.35)} ${num(cy + r - small - 2)})"><g class="bold">${ghost(small, colour)}</g>`
+    + `<g class="blue"><g class="shiver">${ghost(small, SCARED, true)}</g></g></g>`).join('');
+
+  // The halves overlap by a hair so no seam shows when he shuts his mouth.
+  const half = (sweep, sign) => `M${r} 0A${r} ${r} 0 0 ${sweep} ${-r} 0V${sign * 0.6}H${r}z`;
+  const pixel = (r * 2.06) / SHADES[0].length;
+  const hero = `<g transform="translate(${cx} ${cy})"><g class="float">${dot(0, 0, r - 1, ` fill="${NIGHT}" fill-opacity=".72"`)}<g transform="rotate(7)">`
+    + `<g class="up"><path fill="${PAC}" d="${half(0, 1)}"/><path fill="url(#shine)" d="${half(0, 1)}"/></g>`
+    + `<g class="down"><path fill="${PAC}" d="${half(1, -1)}"/><path fill="url(#under)" d="${half(1, -1)}"/></g>`
+    + `<g transform="translate(${num(-r * 1.1)} ${num(-r * 0.62)})"><g class="drop">${shades(pixel)}`
+    + `<g transform="translate(${num(pixel * 3.2)} ${num(pixel * 0.8)})"><path class="glint" fill="#fff" d="M0-15Q1.4-1.4 15 0 1.4 1.4 0 15-1.4 1.4-15 0-1.4-1.4 0-15z"/></g></g></g></g></g></g>`;
+
+  save(name, w, h, 'Experience', {
+    ink,
+    defs: `<radialGradient id="rim"><stop offset=".56" stop-color="#d6ebff" stop-opacity=".8"/><stop offset=".72" stop-color="#9fd0ff" stop-opacity=".28"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>`
+      + `<radialGradient id="shine" gradientUnits="userSpaceOnUse" cx="${num(-r * 0.25)}" cy="${num(-r * 0.75)}" r="${num(r * 0.75)}"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+      + `<linearGradient id="under" gradientUnits="userSpaceOnUse" x1="0" y1="${num(r * 0.1)}" x2="${num(r * 0.2)}" y2="${r}"><stop stop-color="#f08a00" stop-opacity="0"/><stop offset="1" stop-color="#e06a00" stop-opacity=".85"/></linearGradient>`,
+    still: '.up{transform:rotate(9deg)}.down{transform:rotate(-9deg)}.bold{opacity:0}.shard{opacity:.7}',
+    motion: [
+      '.ring{animation:pulse 3.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.62}40%{opacity:1}}',
+      ...aura.map(([k]) => `.r${k}{animation-delay:${num(k * 0.32 - 3.6)}s}`),
+      `.shard{animation:lift 4s linear infinite}@keyframes lift{0%{transform:none;opacity:0}20%{opacity:.95}70%{opacity:.7}100%{transform:translateY(${-Math.round(r * 2.1)}px) rotate(140deg);opacity:0}}`,
+      '.float{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-5px)}}',
+      '.up{animation:up 3s ease-in-out infinite}@keyframes up{0%,60%,100%{transform:rotate(9deg)}80%{transform:rotate(1deg)}}',
+      '.down{animation:down 3s ease-in-out infinite}@keyframes down{0%,60%,100%{transform:rotate(-9deg)}80%{transform:rotate(-1deg)}}',
+      // the shades drop in once
+      `.drop{animation:drop 1.5s .9s cubic-bezier(.3,0,.4,1) backwards}@keyframes drop{0%{transform:translateY(${-Math.min(cy + 40, 145)}px);opacity:0}30%{opacity:1}}`,
+      // every twelve seconds: ghosts arrive, the shades glint, ghosts turn blue and go
+      '.crowd{animation:sneak 12s infinite}@keyframes sneak{0%,34%{transform:translateX(130px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}48%,64%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.6)}72%,100%{transform:translateX(130px)}}',
+      '.glint{animation:glint 12s linear infinite}@keyframes glint{0%,19%{transform:scale(0) rotate(0deg)}22%{transform:scale(1) rotate(45deg)}26%,55%{transform:scale(0) rotate(90deg)}58%{transform:scale(1.25) rotate(135deg)}63%,100%{transform:scale(0) rotate(180deg)}}',
+      '.bold{animation:bold 12s step-end infinite}@keyframes bold{0%{opacity:1}59%{opacity:0}}',
+      '.blue{animation:blue 12s step-end infinite}@keyframes blue{0%{opacity:0}59%{opacity:1}}',
+      '.shiver{animation:shiver .16s step-end infinite}@keyframes shiver{50%{transform:translateX(1px)}}',
+      '.cursor{animation:cursor 1.1s step-end infinite}@keyframes cursor{50%{opacity:0}}',
+    ].join(''),
+    body: rounded(night[0][1] + aura.map(([k, d]) => `<g class="ring r${k}">${d}</g>`).join('')
+      + `<circle cx="${cx}" cy="${cy}" r="${num(r * 1.75)}" fill="url(#rim)"/>`
+      + `<ellipse cx="${cx}" cy="${num(cy + r * 1.36)}" rx="${num(r * 0.8)}" ry="${num(r * 0.11)}" fill="${NIGHT}" fill-opacity=".5"/>`
+      + shards + `<g class="crowd">${crowd}</g>` + hero + jobs(ink, layout), w, h, 14),
+  });
+}
 
 profile.links.forEach(link);
-for (const theme of ['dark', 'light']) {
-  motto(theme);
-  trail('trail-1', theme, 1);
-  trail('trail-2', theme, 2);
-  trail('trail-3', theme, 4);
-  trail('trail-4', theme, 4, true);
-}
-profile.projects.forEach(project);
-for (const phone of [false, true]) {
-  journey(phone);
-  stack(phone);
-}
-
-for (const [name, bytes] of written) console.log(`assets/${name}.svg`.padEnd(36) + `${(bytes / 1024).toFixed(1)} KB`.padStart(8));
+Object.keys(LAYOUTS).forEach(experience);
+for (const [name, bytes] of written) console.log(`assets/${name}.svg`.padEnd(30) + `${(bytes / 1024).toFixed(1)} KB`.padStart(8));
