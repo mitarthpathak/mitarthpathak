@@ -3,6 +3,9 @@
 //
 //   edit art/profile.json, then:  node art/build.mjs
 //
+// A new project also needs its 3D object twice, with a transparent background:
+// art/objects/<id>.webp (400 px) and art/objects/small/<id>.webp (112 px).
+//
 // No dependencies. Lettering is stored as outlines (glyphs.json) and the 3D objects are
 // embedded, so the SVGs look the same on every device and call no outside service.
 
@@ -19,14 +22,14 @@ const type = JSON.parse(load('glyphs.json'));
 const MINT = '#a8edb0', AMBER = '#fbd25f', PAPER = '#ffffff', INK = '#050a24';
 
 // Mosaic palettes in OKLCH: the banner's blue, and the navy of the hoodie.
-const BLUE = { hue: 258, chroma: 0.185, lo: 0.36, hi: 0.5 };
+const BLUE = { hue: 258, chroma: 0.185, lo: 0.35, hi: 0.475 };
 const NAVY = { hue: 268, chroma: 0.055, lo: 0.2, hi: 0.3 };
 
 // Only pictures without their own background need two versions. The light one uses
 // mid-tones on purpose: some GitHub apps load it even when the page is dark.
 const THEMES = {
   dark: { verb: MINT, string: AMBER, mark: '#f0f6fc', pellet: AMBER, pac: '#ffe600' },
-  light: { verb: '#1f883d', string: '#b7690a', mark: '#6e7781', pellet: '#c08a1e', pac: '#f2c100' },
+  light: { verb: '#1f883d', string: '#ae630a', mark: '#6e7781', pellet: '#c08a1e', pac: '#f2c100' },
 };
 const ON_ART = { verb: MINT, string: AMBER, mark: PAPER };
 const GHOSTS = ['#f0312b', '#ff94e0', '#19d8ea', '#ff9a2e'];

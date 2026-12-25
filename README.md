@@ -154,14 +154,12 @@ The six projects above, and what each one really runs on.
 <details>
 <summary>The same, in words</summary>
 
-| Project | Interface | Server, data and AI |
-| --- | --- | --- |
-| Yap & Render | React, TypeScript, JavaScript, Next.js, Three.js, Kotlin, Jetpack Compose | Gemini, Whisper |
-| Swasthya-Neeti | React, TypeScript | Express, MongoDB, Groq, Whisper |
-| Doxentra | React, TypeScript, JavaScript, D3 | Express, MongoDB, Gemini, Tesseract |
-| CitySync | React, JavaScript, Three.js, Leaflet | Express |
-| Run-Neeti | React, TypeScript, D3 | Express, MongoDB, Groq |
-| DevTask | – | Java, Spring Boot, PostgreSQL |
+- **Yap & Render:** React, TypeScript, JavaScript, Next.js, Three.js, Kotlin, Jetpack Compose, Gemini, Whisper
+- **Swasthya-Neeti:** React, TypeScript, Express, MongoDB, Groq, Whisper
+- **Doxentra:** React, TypeScript, JavaScript, D3, Express, MongoDB, Gemini, Tesseract
+- **CitySync:** React, JavaScript, Three.js, Leaflet, Express
+- **Run-Neeti:** React, TypeScript, D3, Express, MongoDB, Groq
+- **DevTask:** Java, Spring Boot, PostgreSQL
 
 </details>
 
