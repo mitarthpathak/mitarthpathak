@@ -13,16 +13,16 @@
 <a href="https://x.com/mpathak6207"><img src="./assets/link-twitter.svg" width="122" alt="Twitter"></a>
 <a href="https://instagram.com/_mitarth"><img src="./assets/link-instagram.svg" width="122" alt="Instagram"></a>
 </p>
-
+<!--UNCOMMENT THIS FOR EXPERIENCE TAB 
 ## 💼 Experience
-
 <p align="center">
 <picture>
   <source media="(min-width: 960px), (min-width: 680px) and (max-width: 767px)" srcset="./assets/experience.svg" width="100%">
   <source media="(min-width: 450px)" srcset="./assets/experience-tablet.svg" width="100%">
   <img src="./assets/experience-phone.svg" width="410" title="IBM certificate: large-scale data processing and large-scale data analysis" alt="Now: web developer at Craftory Studio, ongoing. Still cooking. Previously: big data analyst intern at IBM, June to August 2026, 3 months. Been there, done that, got the certificate, for large-scale data processing and large-scale data analysis. Both remote, from Jaipur, India.">
 </picture>
-</p>
+</p> 
+-->
 
 ## 👾 Contribution Pac-Man
 
