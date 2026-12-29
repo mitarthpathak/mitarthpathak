@@ -13,7 +13,7 @@
 <a href="https://x.com/mpathak6207"><img src="./assets/link-twitter.svg" width="122" alt="Twitter"></a>
 <a href="https://instagram.com/_mitarth"><img src="./assets/link-instagram.svg" width="122" alt="Instagram"></a>
 </p>
-<!--UNCOMMENT THIS FOR EXPERIENCE TAB and the PACMAN
+<!--UNCOMMENT THIS FOR EXPERIENCE TAB and the PACMAN-->
 ## 💼 Experience
 <p align="center">
 <picture>
@@ -22,12 +22,13 @@
   <img src="./assets/experience-phone.svg" width="410" title="IBM certificate: large-scale data processing and large-scale data analysis" alt="Now: web developer at Craftory Studio, ongoing. Still cooking. Previously: big data analyst intern at IBM, June to August 2026, 3 months. Been there, done that, got the certificate, for large-scale data processing and large-scale data analysis. Both remote, from Jaipur, India.">
 </picture>
 </p> 
-n
-n
+
+
+
 ## 👾 Contribution Pac-Man
-n
+
 <div align="center">
-n
+
 <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph.svg">
