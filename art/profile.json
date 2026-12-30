@@ -11,7 +11,7 @@
     { "call": ["Prev", "IBM"], "role": "Big Data Analyst (Intern)", "when": "Jun – Aug 2026", "aside": "Been there, done that, got the certificate." }
   ],
   "contributions": {
-    "call": ["Merged", "9 pull requests"],
+    "call": ["Merged", "8 pull requests"],
     "note": "4 projects · upstream, not forks",
     "repos": [
       { "repo": "ossf/cve-bin-tool", "prs": [6450, 6493, 6582, 6589] },
