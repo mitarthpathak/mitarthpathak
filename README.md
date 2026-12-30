@@ -44,3 +44,10 @@
 ### Open Source Contributions
 [![Contributor](https://img.shields.io/badge/1st%20PR%20MERGED-KESTRA-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://kestra.io/community?from=github-badge)
 
+
+### Open Source Contributions
+[![Kestra](https://img.shields.io/badge/1st%20PR%20MERGED-KESTRA-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://kestra.io/community?from=github-badge)
+[![OneBusAway](https://img.shields.io/badge/PR%20%2352-ONEBUSAWAY%2FTRIP--UPDATES-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://github.com/OneBusAway/trip-updates/pull/52)
+[![TheAlgorithms](https://img.shields.io/badge/PR%20%237828-THEALGORITHMS%2FJAVA-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://github.com/TheAlgorithms/Java/pull/7828)
+[![TheAlgorithms](https://img.shields.io/badge/PR%20%237830-THEALGORITHMS%2FJAVA-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://github.com/TheAlgorithms/Java/pull/7830)
+[![cve-bin-tool](https://img.shields.io/badge/PR%20%236589-OSSF%2FCVE--BIN--TOOL-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://github.com/ossf/cve-bin-tool/pull/6589)
