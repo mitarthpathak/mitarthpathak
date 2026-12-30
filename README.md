@@ -14,7 +14,7 @@
 <a href="https://instagram.com/_mitarth"><img src="./assets/link-instagram.svg" width="122" alt="Instagram"></a>
 </p>
 <!--UNCOMMENT THIS FOR EXPERIENCE TAB and the PACMAN-->
-
+<!-- 
 ## 💼 Experience
 <p align="center">
 <picture>
@@ -22,21 +22,9 @@
   <source media="(min-width: 450px)" srcset="./assets/experience-tablet.svg" width="100%">
   <img src="./assets/experience-phone.svg" width="410" title="IBM certificate: large-scale data processing and large-scale data analysis" alt="Now: web developer at Craftory Studio, ongoing. Still cooking. Previously: big data analyst intern at IBM, June to August 2026, 3 months. Been there, done that, got the certificate, for large-scale data processing and large-scale data analysis. Both remote, from Jaipur, India.">
 </picture>
-</p> 
+</p>  -->
 
 
-
-## 👾 Contribution Pac-Man
-
-<div align="center">
-
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph.svg">
-    <img alt="pacman contribution graph" src="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph.svg" width="100%"/>
-</picture>
-
-</div>
 
 
 
@@ -59,3 +47,24 @@ kestra-io/plugin-mongodb <a href="https://github.com/kestra-io/plugin-mongodb/pu
 OneBusAway/trip-updates <a href="https://github.com/OneBusAway/trip-updates/pull/52">#52</a>
 </sub>
 </p>
+
+
+
+
+
+
+
+
+
+## 👾 Contribution Pac-Man
+
+<div align="center">
+
+<picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph.svg">
+    <img alt="pacman contribution graph" src="https://raw.githubusercontent.com/mitarthpathak/mitarthpathak/output/pacman-contribution-graph.svg" width="100%"/>
+</picture>
+
+</div>
+
