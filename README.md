@@ -13,6 +13,8 @@
 <a href="https://x.com/mpathak6207"><img src="./assets/link-twitter.svg" width="122" alt="Twitter"></a>
 <a href="https://instagram.com/_mitarth"><img src="./assets/link-instagram.svg" width="122" alt="Instagram"></a>
 </p>
+### Open Source Contributions
+[![Contributor](https://img.shields.io/badge/1st%20PR%20MERGED-KESTRA-1F232C?style=for-the-badge&logo=github&logoColor=200062&labelColor=CDC5FF)](https://kestra.io/community?from=github-badge)
 <!--UNCOMMENT THIS FOR EXPERIENCE TAB and the PACMAN-->
 ## 💼 Experience
 <p align="center">
