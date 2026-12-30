@@ -265,6 +265,70 @@ function experience(name) {
   });
 }
 
+// ---------------------------------------------------------------- open source
+
+// The same three widths again. `columns` puts the PR numbers beside the repo names, not below them.
+const SHELVES = {
+  'opensource': { w: 840, h: 205, big: 25, small: 16, left: 30, top: 46, row: 27, hero: [700, 100, 46], reach: 232, columns: true, note: 'under' },
+  'opensource-tablet': { w: 540, h: 270, big: 22, small: 15, left: 24, top: 44, row: 25, hero: [449, 132, 40], reach: 196, columns: false, note: 'left' },
+  'opensource-phone': { w: 410, h: 264, big: 21, small: 14, left: 22, top: 42, row: 24, hero: [326, 124, 38], reach: 172, columns: false, note: 'left' },
+};
+const LILAC = '#cdc5ff', IRIS = '#9d8df5';
+
+function merged(ink, { h, big, small, left, top, row, hero: [cx], columns, note }) {
+  const { call: name, note: words, repos } = profile.contributions;
+  const beside = left + Math.max(...repos.map(({ repo }) => measure(repo, small))) + small * 1.2;
+  let out = ink.write(call(name), left, top, big), y = top + row * (columns ? 1.2 : 1);
+  for (const { repo, prs } of repos) {
+    const numbers = [[prs.map((pr) => `#${pr}`).join(' '), MIST]];
+    out += ink.write([[repo, AMBER]], left, y, small, 'regular')
+      + (columns ? ink.write(numbers, beside, y, small, 'regular') : ink.write(numbers, left + small, y + small * 1.25, small, 'regular'));
+    y += row * (columns ? 1 : 1.85);
+  }
+  const size = 13, x = { left, under: cx - measure(words, size) / 2 }[note];
+  return out + ink.write([[words, HAZE]], x, h - 14, size, 'regular');
+}
+
+// A branch that finds its way back into main, over and over.
+function opensource(name) {
+  const layout = SHELVES[name], { w, h, hero: [cx, cy, r], reach } = layout;
+  const ink = new Lettering(), row = 41, rings = 7;
+
+  // The Experience night, with the light turned round to lilac.
+  const night = mosaic(w, h, row, 11, (x, y, n) => [0, oklch(mix(0.19, 0.27, 0.25 + 0.5 * (x / w) + (n - 0.5) * 0.7), 0.055, 268)]);
+  const aura = mosaic(w, h, row, 5, (x, y, n) => {
+    const d = Math.max(0, Math.hypot(x - cx, y - cy) / reach + (n - 0.5) * 0.2);
+    return d < 1 && [Math.floor(d * rings), oklch(mix(0.74, 0.235, d ** 0.72), mix(0.15, 0.05, d ** 1.3), mix(300, 272, d))];
+  });
+
+  // Main runs down the left. The side branch drops, then curves into it at the merge.
+  const side = r * 0.36, end = r * 0.6, join = r * 0.08, bend = r * -0.3, line = num(r * 0.11);
+  const nodes = [[-side, -end], [side, -end], [-side, join], [-side, end]].map(([x, y], i) =>
+    dot(x, y, r * 0.15, ` class="node n${i}" fill="${NIGHT}" stroke="${LILAC}" stroke-width="${num(r * 0.08)}"`)).join('');
+  const hero = `<g transform="translate(${cx} ${cy})"><g class="float">${dot(0, 0, r * 1.02, ` fill="${NIGHT}"`)}`
+    + `<g fill="none" stroke-width="${line}"><path stroke="${IRIS}" d="M${num(-side)} ${num(-end)}V${num(end)}"/>`
+    + `<path class="branch" pathLength="1" stroke="${LILAC}" d="M${num(side)} ${num(-end)}V${num(bend)}C${num(side)} ${num(join - r * 0.08)} ${num(side * 0.3)} ${num(join)} ${num(-side)} ${num(join)}"/></g>`
+    + `${nodes}</g></g>`;
+
+  save(name, w, h, 'Open Source', {
+    ink,
+    defs: `<radialGradient id="halo"><stop offset=".54" stop-color="#ece8ff" stop-opacity=".8"/><stop offset=".72" stop-color="${LILAC}" stop-opacity=".28"/><stop offset="1" stop-color="${LILAC}" stop-opacity="0"/></radialGradient>`,
+    still: '.branch{stroke-dasharray:1;stroke-dashoffset:0}',
+    motion: [
+      '.ring{animation:pulse 3.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.62}40%{opacity:1}}',
+      ...aura.map(([k]) => `.r${k}{animation-delay:${num(k * 0.32 - 3.6)}s}`),
+      '.float{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-5px)}}',
+      // every six seconds: the branch draws itself in, the nodes light up in turn, then it all drains into main
+      '.branch{animation:branch 6s ease-in-out infinite}@keyframes branch{0%{stroke-dashoffset:1}28%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}',
+      `.node{animation:node 6s ease-in-out infinite}@keyframes node{0%,28%{fill:${NIGHT}}34%,76%{fill:${LILAC}}82%,100%{fill:${NIGHT}}}`,
+      ...[0, 1, 2, 3].map((i) => `.n${i}{animation-delay:${num(i * 0.3)}s}`),
+    ].join(''),
+    body: rounded(night[0][1] + aura.map(([k, d]) => `<g class="ring r${k}">${d}</g>`).join('')
+      + dot(cx, cy, r * 1.8, ' fill="url(#halo)"') + hero + merged(ink, layout), w, h, 14),
+  });
+}
+
 profile.links.forEach(link);
 Object.keys(LAYOUTS).forEach(experience);
+Object.keys(SHELVES).forEach(opensource);
 for (const [name, bytes] of written) console.log(`assets/${name}.svg`.padEnd(30) + `${(bytes / 1024).toFixed(1)} KB`.padStart(8));
